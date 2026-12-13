@@ -17,3 +17,17 @@ This is the initial release. The included exhibition uses original code-generate
 ## License
 
 MIT. See `LICENSE`.
+
+## Immersive exhibition (WebGL + Node.js)
+
+The GitHub version includes a three-room walkthrough of the seven works in *Forms in Relation*. Use named artwork stops, Previous/Next, or the left/right arrow keys. Drag to look around and tap/click the framed works to select or inspect them. Each artwork stop can be shared using the address bar. The accessible artwork view stays usable without WebGL 2; reduced motion skips camera transitions.
+
+```sh
+npm ci
+npm test
+npm start
+```
+
+Use Node.js 22 or later. Visit [http://127.0.0.1:4173/immersive/](http://127.0.0.1:4173/immersive/). The original 2D exhibition is still at `/`. The older Python command serves the original static gallery; use Node for the immersive route so the browser can import the local, pinned Three.js files. No account, keys, or third-party requests are required.
+
+[Exhibition precedents and design decisions](docs/experience-references.md)

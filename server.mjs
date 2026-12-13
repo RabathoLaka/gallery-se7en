@@ -1,0 +1,41 @@
+import { createServer } from 'node:http';
+import { readFile } from 'node:fs/promises';
+import { pathToFileURL } from 'node:url';
+import { parseArgs } from 'node:util';
+
+const origin = new URL('.', import.meta.url);
+const routes = new Map([
+  ['/', 'dist/index.html'], ['/index.html','dist/index.html'],
+  ['/gallery.css','dist/gallery.css'], ['/gallery.js','dist/gallery.js'],
+  ['/immersive', 'dist/immersive/index.html'], ['/immersive/', 'dist/immersive/index.html'],
+  ['/immersive/index.html', 'dist/immersive/index.html'],
+  ['/immersive/room.css', 'dist/immersive/room.css'], ['/immersive/room.js', 'dist/immersive/room.js'],
+  ['/immersive/artworks.js', 'dist/immersive/artworks.js'],
+  ['/vendor/three.module.js', 'node_modules/three/build/three.module.js'],
+  ['/vendor/three.core.js', 'node_modules/three/build/three.core.js']
+]);
+const mime = { html:'text/html; charset=utf-8', css:'text/css; charset=utf-8', js:'text/javascript; charset=utf-8' };
+export function galleryServer() {
+  return createServer(async (req,res) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy','no-referrer');
+    res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' blob: data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
+    if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405,{Allow:'GET, HEAD'}).end(); return; }
+    const path = req.url?.split('?')[0];
+    if (path === '/immersive') { res.writeHead(308,{Location:'/immersive/'}).end();return; }
+    const file = routes.get(path);
+    if (!file) { res.writeHead(404,{'Content-Type':'text/plain; charset=utf-8'}).end(req.method==='HEAD' ? undefined:'Not found');return; }
+    try {
+      const data = await readFile(new URL(file,origin));
+      res.writeHead(200,{'Content-Type':mime[file.split('.').at(-1)],'Content-Length':data.length}).end(req.method==='HEAD' ? undefined : data);
+    } catch {
+      res.writeHead(503,{'Content-Type':'text/plain; charset=utf-8'}).end(req.method==='HEAD' ? undefined:'File unavailable. Install dependencies with npm ci.');
+    }
+  });
+}
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  const {values}=parseArgs({options:{host:{type:'string'},port:{type:'string'},strictPort:{type:'boolean'}}});
+  const host = values.host ?? process.env.HOST ?? '127.0.0.1';
+  const port = Number(values.port ?? process.env.PORT ?? 4173);
+  galleryServer().listen(port,host,()=>console.log(`Gallery Se7en: http://${host}:${port}/immersive/`));
+}
