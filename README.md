@@ -42,3 +42,7 @@ The test starts and stops its own local Node server and verifies desktop WebGL r
 Run `npm run build:static` after `npm ci` to create `public-build/` with the production pages and the two Three.js modules they need. Deploy that directory so it is served at the host root. The GPU work runs in the visitor's browser; a Node process is not needed on a static host. This command does not deploy anything.
 
 [Technology choices for the next exhibition](docs/next-tech.md)
+
+## Sculpture study: Tidal Fold
+
+Open [http://127.0.0.1:4173/sculpture/](http://127.0.0.1:4173/sculpture/) to orbit the original three-ribbon study. Drag, use the three preset views, or focus the scene and use the arrow keys. The GLB is downloadable, and an illustration is available when WebGL is off. Node and the static build both generate the same GLB from `scripts/sculpture-model.mjs`.

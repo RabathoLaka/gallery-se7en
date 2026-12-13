@@ -57,6 +57,23 @@ try {
   assert.equal(await mobile.locator('#work-title').innerText(),'Interval');
   console.log('390px mobile emulation: WebGL, reduced motion, artwork deep link, touch navigation and no horizontal overflow.');
 
+  const sculpt=await browser.newPage({viewport:{width:1280,height:900},reducedMotion:'reduce'});
+  await sculpt.goto(new URL('/sculpture/',url).href);
+  const objectCanvas=sculpt.locator('#stage canvas');
+  await objectCanvas.waitFor({state:'visible',timeout:12000});
+  assert.equal(await sculpt.locator('#poster').isHidden(),true);
+  assert.equal(await objectCanvas.evaluate(e=>!!e.getContext('webgl2')),true);
+  const original=await objectCanvas.screenshot();
+  await sculpt.getByRole('button',{name:'Side',exact:true}).click();
+  const side=await objectCanvas.screenshot();
+  assert.notDeepEqual(side,original);
+  if(shotDir)await sculpt.screenshot({path:join(shotDir,'tidal-fold.png')});
+  await objectCanvas.focus();
+  await sculpt.keyboard.press('ArrowRight');
+  const keyboard=await objectCanvas.screenshot();
+  assert.notDeepEqual(keyboard,side);
+  console.log('Tidal Fold: GLB rendered, and preset and keyboard orbit controls changed the view.');
+
   const fallback=await browser.newPage();
   await fallback.addInitScript(()=>{Object.defineProperty(window,'WebGL2RenderingContext',{value:undefined});});
   await fallback.goto(url);

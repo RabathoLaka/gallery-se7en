@@ -15,6 +15,8 @@ test('node serves exhibition and Three.js, preserves 2D, and does not expose rep
   for(const [path,match] of [
     ['/','The exhibition'],['/immersive/','A spatial exhibition in three rooms.'],
     ['/immersive/room.js','makeGallery'],['/immersive/artworks.js','Counterform'],
+    ['/sculpture/','Tidal Fold'],['/sculpture/sculpture.js','GLTFLoader'],
+    ['/vendor/addons/loaders/GLTFLoader.js',"from '/vendor/three.module.js'"],
     ['/vendor/three.module.js','WebGLRenderer'],['/vendor/three.core.js','REVISION']]){
     const response=await fetch(root+path);
     assert.equal(response.status,200,path);
@@ -23,6 +25,12 @@ test('node serves exhibition and Three.js, preserves 2D, and does not expose rep
   assert.equal((await fetch(root+'/immersive',{redirect:'manual'})).headers.get('location'),'/immersive/');
   const head=await fetch(root+'/immersive/',{method:'HEAD'});
   assert.equal(head.status,200);assert.equal(await head.text(),'');
+  const glb=await fetch(root+'/sculpture/tidal-fold.glb');
+  assert.equal(glb.headers.get('content-type'),'model/gltf-binary');
+  const model=Buffer.from(await glb.arrayBuffer());
+  assert.equal(model.toString('ascii',0,4),'glTF');
+  assert.equal(model.readUInt32LE(4),2);
+  assert.equal(model.readUInt32LE(8),model.length);
   assert.equal((await fetch(root+'/package.json')).status,404);
   assert.equal((await fetch(root+'/.git/config')).status,404);
   assert.equal((await fetch(root+'/immersive/',{method:'POST'})).status,405);

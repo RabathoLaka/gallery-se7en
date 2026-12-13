@@ -1,0 +1,1 @@
+.sculpt-stage{background:#24221e}.sculpt-poster{height:100%;width:100%;display:grid;place-items:center}.sculpt-poster svg{height:100%;width:min(100%,620px)}.stage canvas{touch-action:pan-y}.controls button:disabled,.index button:disabled{opacity:.45;cursor:not-allowed}.instructions a{text-decoration:underline;text-underline-offset:.25em}.indicator{z-index:2}
