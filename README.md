@@ -31,3 +31,14 @@ npm start
 Use Node.js 22 or later. Visit [http://127.0.0.1:4173/immersive/](http://127.0.0.1:4173/immersive/). The original 2D exhibition is still at `/`. The older Python command serves the original static gallery; use Node for the immersive route so the browser can import the local, pinned Three.js files. No account, keys, or third-party requests are required.
 
 [Exhibition precedents and design decisions](docs/experience-references.md)
+
+## Browser regression checks
+
+Run `npx playwright install chromium --only-shell` once, then `npm run test:webgl`.
+The test starts and stops its own local Node server and verifies desktop WebGL rendering, camera controls, artwork navigation, the mobile-sized experience, and the no-WebGL fallback. Set `GALLERY_SCREENSHOTS` to a directory to retain desktop and mobile screenshots.
+
+## Static hosting
+
+Run `npm run build:static` after `npm ci` to create `public-build/` with the production pages and the two Three.js modules they need. Deploy that directory so it is served at the host root. The GPU work runs in the visitor's browser; a Node process is not needed on a static host. This command does not deploy anything.
+
+[Technology choices for the next exhibition](docs/next-tech.md)

@@ -1,0 +1,6 @@
+# Technology choices for the next exhibition
+
+- **Three.js + WebGL 2 is the baseline.** It already draws the room geometry and artwork textures. Keep the 2D view intact and use Node to serve both paths locally. For platforms that only host files, use the static build.
+- **Use Blender-to-GLB for sculpture, not for empty room geometry.** Add [GLTFLoader](https://threejs.org/docs/pages/GLTFLoader.html) for curated 3D works. If real models make downloads heavy, compare [KTX 2 textures](https://threejs.org/docs/pages/KTX2Loader.html) against uncompressed textures on a mobile device. For a standalone rotate-and-zoom sculpture page, [model-viewer](https://modelviewer.dev/docs/) is a candidate, not a second gallery engine.
+- **Benchmark WebGPU before adopting it.** Three.js's [WebGPURenderer](https://threejs.org/manual/pages/webgpurenderer) can fall back to WebGL 2, but renderer and material changes are not automatic wins. Trial it separately if a larger exhibition exceeds the current frame budget.
+- **Keep exhibition trailers out of the rendering path.** [HyperFrames](https://hyperframes.heygen.com/) can turn a designed HTML sequence into a shareable video. Add that as an independent export workflow when there is a brief for a trailer, not as a dependency a gallery visitor has to load.

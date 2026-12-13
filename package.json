@@ -9,9 +9,14 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "dev": "node server.mjs"
+    "dev": "node server.mjs",
+    "test:webgl": "node checks/webgl.mjs",
+    "build:static": "node scripts/build-static.mjs"
   },
   "dependencies": {
     "three": "0.187.0"
+  },
+  "devDependencies": {
+    "playwright": "1.66.0"
   }
 }
